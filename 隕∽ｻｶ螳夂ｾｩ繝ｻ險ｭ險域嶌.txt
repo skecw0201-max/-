@@ -1,369 +1,87 @@
-:root {
-  --bg-deep: #070b17;
-  --bg-mid: #101a33;
-  --surface: rgba(18, 27, 50, 0.86);
-  --surface-solid: #141d34;
-  --surface-soft: rgba(255, 255, 255, 0.055);
-  --text: #f6f7fb;
-  --muted: #aeb7cc;
-  --line: rgba(255, 255, 255, 0.11);
-  --primary: #f2c14f;
-  --primary-dark: #d9a92f;
-  --danger: #ff5a67;
-  --success: #3ee08f;
-  --orange: #ffad42;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-  --radius: 22px;
-}
+シアタールーム管理システム　要件定義・設計書
 
-* { box-sizing: border-box; }
+1. 背景
+学校のシアタールームは一部屋しかなく、部屋の前まで行かなければ
+現在誰が利用しているか、何時から利用しているかが分からない。
+そのため、利用状況を登録・確認できるシステムを作成する。
 
-html { scroll-behavior: smooth; }
+2. 使用人数
+・シアタールームが空いているかをすぐに確認できるようにする。
+・利用者と利用開始時刻を明確にする。
+・利用履歴を残し、管理しやすくする。
+・利用者同士の重複利用やトラブルを減らす。
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: var(--text);
-  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
-  line-height: 1.7;
-  background:
-    radial-gradient(circle at 50% -10%, rgba(96, 130, 255, 0.35), transparent 34%),
-    radial-gradient(circle at 8% 28%, rgba(242, 193, 79, 0.10), transparent 25%),
-    linear-gradient(160deg, var(--bg-deep) 0%, #0b1122 48%, var(--bg-mid) 100%);
-  overflow-x: hidden;
-}
+3. 利用者
+・学生
+・教員
+・施設管理者
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(115deg, transparent 0 22%, rgba(255,255,255,.025) 23%, transparent 24% 76%, rgba(255,255,255,.018) 77%, transparent 78%),
-    repeating-linear-gradient(90deg, transparent 0 78px, rgba(255,255,255,.012) 79px 80px);
-  opacity: .75;
-  z-index: -1;
-}
+4. 機能要件
+(1) 空室または使用中を表示する。
+(2) 利用者名を登録できる。
+(3) 学科・学年を選択して登録できる。
+(4) 使用人数を登録できる。
+(5) 終了予定時刻を登録できる。
+(6) 利用開始時刻を自動的に記録する。
+(7) 現在までの利用時間を表示する。
+(8) 利用を終了できる。
+(9) 終了した利用情報を履歴として保存する。
+(10) 利用履歴をCSVファイルで出力できる。
 
-body::after {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 140px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 8% 115%, #1b2746 0 28%, transparent 29%),
-    radial-gradient(ellipse at 24% 115%, #1b2746 0 28%, transparent 29%),
-    radial-gradient(ellipse at 40% 115%, #1b2746 0 28%, transparent 29%),
-    radial-gradient(ellipse at 56% 115%, #1b2746 0 28%, transparent 29%),
-    radial-gradient(ellipse at 72% 115%, #1b2746 0 28%, transparent 29%),
-    radial-gradient(ellipse at 88% 115%, #1b2746 0 28%, transparent 29%);
-  opacity: .35;
-  z-index: -1;
-}
+5. 非機能要件
+・パソコンとスマートフォンの両方で見やすいこと。
+・操作方法が分かりやすいこと。
+・必須項目が未入力の場合は登録できないこと。
+・部屋が使用中の場合、新しい利用開始登録ができないこと。
+・ページを再読み込みしても登録情報が消えないこと。
 
-button, input, textarea { font: inherit; }
+6. 画面設計
+画面上部：
+・システム名
+・現在の日付と時刻
 
-.site-header {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 30px;
-  min-height: 260px;
-  padding: 50px max(6vw, 24px) 72px;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(255,255,255,.10);
-}
+現在の利用状況：
+・空室／使用中
+・利用者
+・学科・学年
+・使用人数
+・開始時刻
+・終了予定時刻
+・利用時間
 
-.site-header::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: 22px 7vw 28px;
-  border: 9px solid rgba(255,255,255,.05);
-  border-radius: 12px;
-  background:
-    radial-gradient(circle at 50% 5%, rgba(255,255,255,.42), transparent 24%),
-    linear-gradient(180deg, rgba(103,138,255,.30), rgba(17,27,55,.65) 52%, rgba(7,11,23,.90));
-  box-shadow:
-    inset 0 0 55px rgba(115, 145, 255, .18),
-    0 30px 100px rgba(0,0,0,.45);
-  transform: perspective(900px) rotateX(-3deg);
-}
+利用開始登録：
+・利用者名
+・学科・学年
+・使用人数
+・終了予定
+・学生番号
+・備考
 
-.site-header::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -130px;
-  left: 50%;
-  width: 620px;
-  height: 540px;
-  transform: translateX(-50%);
-  background: conic-gradient(from 165deg at 50% 0%, transparent 0 37%, rgba(198,214,255,.16) 42%, rgba(255,255,255,.26) 50%, rgba(198,214,255,.16) 58%, transparent 63% 100%);
-  filter: blur(8px);
-}
+利用履歴：
+・利用者
+・学科・学年
+・使用人数
+・開始時刻
+・終了時刻
+・利用時間
 
-.site-header > div:first-child,
-.clock-box { position: relative; z-index: 1; }
+7. データ設計
+現在の利用情報：
+userName, groupName, purpose, plannedEnd, studentId, note, startAt
 
-.site-header h1 {
-  margin: 4px 0 0;
-  max-width: 760px;
-  font-size: clamp(2rem, 4.4vw, 3.5rem);
-  line-height: 1.2;
-  letter-spacing: .04em;
-  text-shadow: 0 5px 28px rgba(0,0,0,.55);
-}
+利用履歴：
+現在の利用情報に endAt を追加する。
 
-.site-header h1::before {
-  content: "THEATER";
-  display: block;
-  width: fit-content;
-  margin-bottom: 8px;
-  padding: 4px 12px;
-  color: #141414;
-  font-size: .72rem;
-  letter-spacing: .24em;
-  background: var(--primary);
-  border-radius: 999px;
-  box-shadow: 0 0 25px rgba(242,193,79,.35);
-}
+8. 今後の改善案
+・学校アカウントによるログイン
+・予約機能
+・教員による承認機能
+・QRコードによる入退室
+・複数端末で共有できるデータベース
+・利用終了予定時刻を超えた場合の通知
 
-.eyebrow, .section-label {
-  margin: 0;
-  font-size: .72rem;
-  font-weight: 900;
-  letter-spacing: .18em;
-}
-
-.eyebrow { color: rgba(255,255,255,.62); }
-.subtitle { margin: 12px 0 0; color: #cbd3e4; }
-
-.clock-box {
-  min-width: 225px;
-  padding: 19px 22px;
-  text-align: right;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 18px;
-  background: rgba(8, 13, 27, .50);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 15px 35px rgba(0,0,0,.22);
-}
-
-.clock-box span, .clock-box strong { display: block; }
-.clock-box span { color: #bcc6da; font-size: .88rem; }
-.clock-box strong { margin-top: 3px; font-size: 2rem; letter-spacing: .10em; color: #fff3c7; }
-
-.container {
-  position: relative;
-  width: min(1120px, calc(100% - 32px));
-  margin: -32px auto 60px;
-  z-index: 2;
-}
-
-.status-card, .panel, .notice {
-  position: relative;
-  margin-bottom: 26px;
-  padding: 30px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: linear-gradient(145deg, rgba(24,35,64,.94), rgba(12,19,37,.90));
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(16px);
-}
-
-.status-card::before, .panel::before, .notice::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgba(255,255,255,.065), transparent 22% 78%, rgba(255,255,255,.025));
-}
-
-.status-card { border-color: rgba(242,193,79,.24); }
-.status-card::after {
-  content: "";
-  position: absolute;
-  top: -90px;
-  right: -90px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(242,193,79,.16), transparent 68%);
-}
-
-.status-card__top, .panel__header--row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-h2, h3 { margin-top: 0; }
-.status-card h2, .panel h2 { margin-bottom: 0; font-size: clamp(1.35rem, 2vw, 1.75rem); }
-.section-label { color: var(--primary); }
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 118px;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  box-shadow: 0 0 28px currentColor;
-}
-
-.badge::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  margin-right: 9px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 10px currentColor;
-  animation: pulse 1.8s infinite;
-}
-
-.badge--free { color: var(--success); background: rgba(62,224,143,.10); border-color: rgba(62,224,143,.32); }
-.badge--using { color: var(--orange); background: rgba(255,173,66,.10); border-color: rgba(255,173,66,.32); }
-
-@keyframes pulse { 50% { opacity: .35; transform: scale(.75); } }
-
-.free-view {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-top: 26px;
-  padding: 27px;
-  border: 1px solid rgba(62,224,143,.18);
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(62,224,143,.10), rgba(255,255,255,.025));
-}
-
-.free-view h3 { margin-bottom: 3px; font-size: 1.2rem; }
-.free-view p { margin: 0; color: var(--muted); }
-.room-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
-  font-size: 2.5rem;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 22px;
-  background: rgba(255,255,255,.06);
-  box-shadow: inset 0 1px rgba(255,255,255,.08);
-}
-
-.using-view { margin-top: 26px; }
-.usage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-
-.info-box {
-  position: relative;
-  padding: 19px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(255,255,255,.045);
-  transition: transform .2s, border-color .2s, background .2s;
-}
-.info-box:hover { transform: translateY(-3px); border-color: rgba(242,193,79,.30); background: rgba(255,255,255,.065); }
-.info-box span { display: block; color: var(--muted); font-size: .82rem; }
-.info-box strong { display: block; margin-top: 6px; font-size: 1.08rem; overflow-wrap: anywhere; }
-.info-box--accent { border-color: rgba(242,193,79,.32); background: linear-gradient(135deg, rgba(242,193,79,.20), rgba(242,193,79,.07)); }
-.info-box--accent span { color: #ead99f; }
-.info-box--accent strong { color: #fff1bb; font-size: 1.3rem; letter-spacing: .05em; }
-
-.action-row { margin-top: 20px; text-align: right; }
-.panel__header { position: relative; margin-bottom: 23px; }
-
-.form-grid { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 19px; }
-.form-grid label { color: #dce2ef; font-weight: 800; }
-.form-grid input, .form-grid textarea {
-  width: 100%;
-  margin-top: 8px;
-  padding: 13px 14px;
-  color: var(--text);
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 12px;
-  background: rgba(2,7,18,.42);
-  outline: none;
-  transition: .2s;
-}
-.form-grid input::placeholder, .form-grid textarea::placeholder { color: #6f7a91; }
-.form-grid input:focus, .form-grid textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(242,193,79,.12), 0 0 25px rgba(242,193,79,.08); }
-.form-grid input:disabled, .form-grid textarea:disabled { opacity: .48; }
-.form-grid__wide { grid-column: 1 / -1; }
-.form-actions { display: flex; gap: 16px; align-items: center; }
-.form-message { margin: 0; color: #ff8992; font-weight: 800; }
-
-.button {
-  position: relative;
-  padding: 12px 18px;
-  overflow: hidden;
-  color: #fff;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  cursor: pointer;
-  font-weight: 900;
-  letter-spacing: .02em;
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
-  transition: transform .18s, filter .18s, box-shadow .18s;
-}
-.button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.20) 48%, transparent 76%); transform: translateX(-120%); transition: .45s; }
-.button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 30px rgba(0,0,0,.28); }
-.button:hover::after { transform: translateX(120%); }
-.button:disabled { cursor: not-allowed; opacity: .38; transform: none; }
-.button--primary { color: #17130a; background: linear-gradient(135deg, #ffe28e, var(--primary)); border-color: #ffe9a9; }
-.button--danger { background: linear-gradient(135deg, #ff7d86, #e84250); border-color: rgba(255,255,255,.12); }
-.button--sub { background: linear-gradient(135deg, #6077ac, #394b79); }
-.button--ghost { color: #dce2ef; border-color: var(--line); background: rgba(255,255,255,.05); }
-
-.history-actions { display: flex; gap: 10px; }
-.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 15px; }
-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-th, td { padding: 14px 13px; text-align: left; border-bottom: 1px solid var(--line); }
-th { color: #e8d99e; font-size: .78rem; letter-spacing: .05em; background: rgba(242,193,79,.08); }
-td { color: #dce2ee; background: rgba(255,255,255,.018); }
-tbody tr:hover td { background: rgba(255,255,255,.045); }
-.empty-cell { padding: 30px; color: var(--muted); text-align: center; }
-
-.notice { border-color: rgba(242,193,79,.22); background: linear-gradient(135deg, rgba(68,54,22,.80), rgba(25,25,31,.88)); }
-.notice h2 { margin-bottom: 8px; color: #ffe6a0; font-size: 1.2rem; }
-.notice ul { position: relative; margin-bottom: 0; padding-left: 1.4em; color: #d9d3c5; }
-.notice li::marker { color: var(--primary); }
-.hidden { display: none !important; }
-
-dialog { width: min(480px, calc(100% - 32px)); padding: 0; color: var(--text); border: 1px solid var(--line); border-radius: 20px; background: #141d34; box-shadow: 0 28px 90px rgba(0,0,0,.55); }
-dialog::backdrop { background: rgba(3,6,14,.78); backdrop-filter: blur(5px); }
-.dialog-card { padding: 30px; }
-.dialog-card p { color: var(--muted); }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
-
-footer { padding: 28px; color: #6f7a91; text-align: center; }
-
-@media (max-width: 760px) {
-  .site-header { min-height: 330px; align-items: flex-start; flex-direction: column; padding-top: 34px; }
-  .site-header::before { inset: 16px 14px 24px; }
-  .clock-box { width: 100%; text-align: left; }
-  .container { margin-top: -22px; }
-  .status-card, .panel, .notice { padding: 22px; border-radius: 18px; }
-  .usage-grid, .form-grid { grid-template-columns: 1fr; }
-  .form-grid__wide { grid-column: auto; }
-  .status-card__top, .panel__header--row { align-items: flex-start; flex-direction: column; }
-  .history-actions { width: 100%; }
-  .history-actions .button { flex: 1; }
-  .form-actions { align-items: stretch; flex-direction: column; }
-  .free-view { align-items: flex-start; }
-  .room-icon { flex-basis: 58px; width: 58px; height: 58px; font-size: 2rem; border-radius: 17px; }
-}
+9. 使用上の約束
+・シアタールームの中での飲食禁止
+・使用時間を守る
+・きれいに使用する
+・利用開始には上記すべてへの同意を必須とする。
